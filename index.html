@@ -79,7 +79,7 @@ footer a{color:var(--ink)}
 <div class="wrap">
 <p class="hint" id="hint"></p>
 <div class="rooms" id="rooms" aria-label="Zu Raum springen"></div>
-<footer>Aus den Fotos vom 6.12.2026: Fliesen in Flur, Küche und Bad, Laminat in den Zimmern, Fliesen im Bad halbhoch, Streifentapete im Durchgangsflur, Holzverkleidung und Feuchteflecken in Zimmer 3, verglaste Eingangstür. Geschätzt bzw. angenommen: Deckenhöhe 2,50 m, Wanddicken (innen meist 15 cm, außen 30 cm), Lage und Größe der Fenster, Größe der Küchenzeile, Position von WC und Waschbecken. Zimmer 2, Bad und Abstellkammer haben noch keine Fenster, weil auf den Fotos keine zu sehen sind.</footer>
+<footer>Aus den Fotos vom 6.12.2026: Fliesen in Flur, Küche und Bad, Laminat in den Zimmern, Fliesen im Bad halbhoch, Streifentapete im Durchgangsflur, Holzverkleidung und Feuchteflecken in Zimmer 3, verglaste Eingangstür. Geschätzt bzw. angenommen: Deckenhöhe 2,50 m, Wanddicken (innen meist 15 cm, außen 30 cm), Lage und Größe der Fenster, Größe der Küchenzeile, Position von WC und Waschbecken. Zimmer 1, Bad und Abstellkammer haben noch keine Fenster, weil auf den Fotos keine zu sehen sind.</footer>
 </div>
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
@@ -99,7 +99,7 @@ const OUT=[[-30,-30],[495,-30],[495,1511],[-304,1511],[-304,712],[-65,712],[-65,
 // door gap [x,y,w,h, side the leaf opens into, type]
 const DOORS=[[5,493,80,15,'u'],[100,600,18,85,'r'],[-44,870,9,80,'l'],[-150,1054,75,15,'u'],[70,1054,80,15,'d'],[216,955,20,75,'r'],[356,965,10,70,'r'],[256,1113,75,24,'d'],[465,772,30,138,'l','entry']];
 // window [x,y,w,h, sill m, top m]
-const WINDOWS=[[120,-30,210,30,0.85,2.15],[465,573,30,100,0.95,2.15],[465,1160,30,80,1.0,2.1],[290,1481,90,30,0.95,2.15]];
+const WINDOWS=[[0,1481,210,30,0.85,2.15],[465,573,30,100,0.95,2.15],[465,1160,30,80,1.0,2.1],[290,1481,90,30,0.95,2.15]];
 const DOOR_H=2.01;
 const poly=r=>r.p||[[r.r[0],r.r[1]],[r.r[0]+r.r[2],r.r[1]],[r.r[0]+r.r[2],r.r[1]+r.r[3]],[r.r[0],r.r[1]+r.r[3]]];
 for(const r of ROOMS){r.poly=poly(r);let a=0;const p=r.poly;for(let i=0;i<p.length;i++){const[x1,y1]=p[i],[x2,y2]=p[(i+1)%p.length];a+=x1*y2-x2*y1}r.area=Math.abs(a)/2e4;if(!r.c)r.c=[r.r[0]+r.r[2]/2,r.r[1]+r.r[3]/2]}
@@ -212,7 +212,7 @@ function build(){dynG.traverse(o=>{if(o.geometry)o.geometry.dispose()});dynG.cle
  finish(dynG,RM['Zimmer 3'].r,'w',0,fTop,panel);
  // damage
  finish(dmgG,RM['Zimmer 3'].r,'e',0,Math.min(1.9,fTop),mould);finish(dmgG,[236,1137,229,344],'s',0,Math.min(0.9,fTop),mould);
- finish(dmgG,[300,0,165,493],'n',0.3,Math.min(1.6,fTop),mould);
+ finish(dmgG,[-274,1069,150,412],'s',0.2,Math.min(1.5,fTop),mould);finish(dmgG,[-274,1350,490,131],'w',0.2,Math.min(1.5,fTop),mould);
  dmgG.visible=document.getElementById('dmg').checked;
  ceilG.children.forEach(c=>c.position.y=H);ceilG.visible=mode==='walk';
  labG.children.forEach(s=>s.position.y=Math.min(top,1.2)+0.35);}
@@ -233,7 +233,7 @@ for(const[x,y,w,h,dir,type]of DOORS){
 }
 DOORS.forEach(d=>B(fixG,d[0],d[1],d[0]+d[2],d[1]+d[3],0,0.008,L(0xcfc9bd),false));
 // radiators [x1,y1,x2,y2,h0,h1]
-const RADS=[[135,2,315,12,0.15,0.75],[392,726,452,736,0.15,0.75],[-180,744,-118,754,0.2,1.1],[398,752,448,762,0.15,0.75],[285,1469,385,1479,0.15,0.72]];
+const RADS=[[15,1469,195,1479,0.15,0.75],[392,726,452,736,0.15,0.75],[-180,744,-118,754,0.2,1.1],[398,752,448,762,0.15,0.75],[285,1469,385,1479,0.15,0.72]];
 for(const[x1,y1,x2,y2,h0,h1]of RADS){const me=B(fixG,x1,y1,x2,y2,h0,h1,new THREE.MeshLambertMaterial({map:texFor(ribs,m(Math.max(x2-x1,y2-y1)),h1-h0)}))}
 // kitchen: base units along north wall, worktop, hob, sink, wall units, hood
 B(fixG,118,508,385,566,0.1,0.86,M.front);B(fixG,118,508,385,566,0,0.1,M.black);B(fixG,118,508,385,570,0.86,0.9,M.wood);
