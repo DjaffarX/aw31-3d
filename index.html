@@ -66,7 +66,6 @@ footer a{color:var(--ink)}
 <label class="hctl" for="hgt">Deckenhöhe <input id="hgt" type="range" min="2.2" max="3.4" step="0.05" value="2.5"><output id="hOut">2,50 m</output></label>
 <label class="chk"><input type="checkbox" id="cut"> Wände halbhoch</label>
 <label class="chk"><input type="checkbox" id="lab" checked> Raumnamen</label>
-<label class="chk"><input type="checkbox" id="dmg" checked> Feuchteschäden</label>
 </div>
 </div>
 <div class="view" id="view">
@@ -79,7 +78,7 @@ footer a{color:var(--ink)}
 <div class="wrap">
 <p class="hint" id="hint"></p>
 <div class="rooms" id="rooms" aria-label="Zu Raum springen"></div>
-<footer>Aus den Fotos vom 6.12.2026: Fliesen in Flur, Küche und Bad, Laminat bzw. Vinyl in den Zimmern, Fliesen im Bad halbhoch, Streifentapete im Durchgangsflur, Holzverkleidung und Feuchteflecken in Zimmer 3, verglaste Eingangstür. Geschätzt bzw. angenommen: Deckenhöhe 2,50 m, Wanddicken (innen meist 15 cm, außen 30 cm), Lage und Größe der Fenster, Größe der Küchenzeile, Position von WC und Waschbecken. Bad und Abstellkammer haben keine Fenster. Zimmer 1 hat ein Doppelfenster nach Norden und zwei Fenster nach Osten, mit dunklem Vinylboden.</footer>
+<footer>Aus den Fotos vom 6.12.2026: Fliesen in Flur, Küche und Bad, Laminat bzw. Vinyl in den Zimmern, Fliesen im Bad halbhoch, Streifentapete im Durchgangsflur, Holzverkleidung in Zimmer 3, verglaste Eingangstür. Geschätzt bzw. angenommen: Deckenhöhe 2,50 m, Wanddicken (innen meist 15 cm, außen 30 cm), Lage und Größe der Fenster, Größe der Küchenzeile, Position von WC und Waschbecken. Bad und Abstellkammer haben keine Fenster. Zimmer 1 hat ein Doppelfenster nach Norden und zwei Fenster nach Osten, mit dunklem Vinylboden.</footer>
 </div>
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
@@ -133,7 +132,6 @@ const lam=(base,spread)=>canvasTex(512,1024,(g,w,h)=>{const pw=w/4;for(let c=0;c
 const stripes=canvasTex(512,64,(g,w,h)=>{g.fillStyle='#ede6d8';g.fillRect(0,0,w,h);const cols=['#7a5a3e','#9cc3d0','#c9b79f','#5b3e2b','#b9d6dc'];let x=0;while(x<w){const sw=4+rnd()*14;g.fillStyle=cols[Math.floor(rnd()*cols.length)];g.fillRect(x,0,sw,h);x+=sw+20+rnd()*60}},1.2,0.3);
 const panel=canvasTex(256,64,(g,w,h)=>{for(let i=0;i<4;i++){g.fillStyle=shade('#e9e6df',(rnd()-.5)*8);g.fillRect(i*w/4,0,w/4,h);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(i*w/4,0,2,h)}},0.48,0.3);
 const ribs=canvasTex(128,64,(g,w,h)=>{g.fillStyle='#f4f4f1';g.fillRect(0,0,w,h);g.fillStyle='rgba(0,0,0,.13)';for(let x=0;x<w;x+=8)g.fillRect(x,0,2,h)},0.32,0.6);
-const mould=canvasTex(512,256,(g,w,h)=>{for(let i=0;i<260;i++){const x=rnd()*w,y=h*(.35+.65*Math.pow(rnd(),.6)),r=4+rnd()*26;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(70,60,35,'+(.18+rnd()*.25)+')');gr.addColorStop(1,'rgba(70,60,35,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}for(let i=0;i<5;i++){const x=rnd()*w,y=rnd()*h*.5,r=18+rnd()*22;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(120,95,50,.55)');gr.addColorStop(1,'rgba(120,95,50,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}},1,1);
 function shade(hex,v){const n=parseInt(hex.slice(1),16);const f=c=>Math.max(0,Math.min(255,c+v|0));return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
 const FLOORTEX={flies:tiles('#ddd5c4','#c4baa6'),fliesHell:tiles('#e6e2d8','#cdc6b8'),lamHell:lam('#b98b55',20),lamDunkel:lam('#8c6c4c',24),vinyl:lam('#5c3f2d',22)};
 const SWATCH={flies:'#ddd5c4',fliesHell:'#e6e2d8',lamHell:'#b98b55',lamDunkel:'#8c6c4c',vinyl:'#5c3f2d'};
@@ -153,7 +151,7 @@ const lamp=new THREE.PointLight(0xfff4e0,0,9,1.5);scene.add(lamp);
 const sun=new THREE.DirectionalLight(0xffffff,0.5);sun.position.set(-6,14,-8);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:40});sun.shadow.bias=-0.0008;scene.add(sun);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshLambertMaterial({color:0x9fae86}));ground.rotation.x=-Math.PI/2;ground.position.y=-0.01;ground.receiveShadow=true;scene.add(ground);
-const ceilG=new THREE.Group(),labG=new THREE.Group(),dynG=new THREE.Group(),fixG=new THREE.Group(),dmgG=new THREE.Group();scene.add(ceilG,labG,dynG,fixG,dmgG);
+const ceilG=new THREE.Group(),labG=new THREE.Group(),dynG=new THREE.Group(),fixG=new THREE.Group();scene.add(ceilG,labG,dynG,fixG);
 function shapeOf(p){const s=new THREE.Shape();p.forEach(([x,y],i)=>i?s.lineTo(wx(x),wz(y)):s.moveTo(wx(x),wz(y)));return s}
 const L=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c},o));
 const M={wall:L(0xf3f1ec),top:L(0x2a2a28),white:L(0xfbfbf9),front:L(0xd9dad6),wood:L(0xb88a5c),black:L(0x1d1d1f),steel:L(0xc7c9cc),glass:new THREE.MeshLambertMaterial({color:0xcfe6f2,transparent:true,opacity:0.35,depthWrite:false}),frost:new THREE.MeshLambertMaterial({color:0xe8f1f6,transparent:true,opacity:0.7,depthWrite:false}),ceil:L(0xf7f5f0,{side:THREE.DoubleSide})};
@@ -185,10 +183,9 @@ function finish(grp,r,side,h0,h1,tex,mat){const[x,y,w,h]=r;const a0=side==='n'||
   if(side==='n'){pl.position.set(c,q0+hh/2,wz(y)+e)}if(side==='s'){pl.position.set(c,q0+hh/2,wz(y+h)-e);pl.rotation.y=Math.PI}
   if(side==='w'){pl.position.set(wx(x)+e,q0+hh/2,c);pl.rotation.y=Math.PI/2}if(side==='e'){pl.position.set(wx(x+w)-e,q0+hh/2,c);pl.rotation.y=-Math.PI/2}
   grp.add(pl)}}
-mould.userData.alpha=true;
 
 let H=2.5,cut=false,mode='orbit';
-function build(){dynG.traverse(o=>{if(o.geometry)o.geometry.dispose()});dynG.clear();dmgG.clear();
+function build(){dynG.traverse(o=>{if(o.geometry)o.geometry.dispose()});dynG.clear();
  const top=cut&&mode!=='walk'?1.2:H;
  WALLS.forEach(b=>B(dynG,b[0],b[1],b[2],b[3],0,top,wallMats));
  DOORS.forEach(d=>{if(top>DOOR_H)B(dynG,d[0],d[1],d[0]+d[2],d[1]+d[3],DOOR_H,top,wallMats)});
@@ -210,10 +207,6 @@ function build(){dynG.traverse(o=>{if(o.geometry)o.geometry.dispose()});dynG.cle
  finish(dynG,RM['Bad'].r,'n',0,Math.min(1.2,fTop),wallTiles);finish(dynG,RM['Bad'].r,'s',0,Math.min(1.2,fTop),wallTiles);finish(dynG,RM['Bad'].r,'w',0,Math.min(1.2,fTop),wallTiles);finish(dynG,RM['Bad'].r,'e',0,Math.min(1.2,fTop),wallTiles);
  ['n','s','w','e'].forEach(s=>finish(dynG,RM['Durchgangsflur'].r,s,0,fTop,stripes));
  finish(dynG,RM['Zimmer 3'].r,'w',0,fTop,panel);
- // damage
- finish(dmgG,RM['Zimmer 3'].r,'e',0,Math.min(1.9,fTop),mould);finish(dmgG,[236,1137,229,344],'s',0,Math.min(0.9,fTop),mould);
- finish(dmgG,[-274,1069,150,412],'s',0.2,Math.min(1.5,fTop),mould);finish(dmgG,[-274,1350,490,131],'w',0.2,Math.min(1.5,fTop),mould);
- dmgG.visible=document.getElementById('dmg').checked;
  ceilG.children.forEach(c=>c.position.y=H);ceilG.visible=mode==='walk';
  labG.children.forEach(s=>s.position.y=Math.min(top,1.2)+0.35);}
 
@@ -261,7 +254,6 @@ const hIn=document.getElementById('hgt'),hOut=document.getElementById('hOut');
 hIn.oninput=()=>{H=parseFloat(hIn.value);hOut.textContent=H.toLocaleString('de-DE',{minimumFractionDigits:2})+' m';build()};
 document.getElementById('cut').onchange=e=>{cut=e.target.checked;build()};
 document.getElementById('lab').onchange=e=>{labG.visible=e.target.checked&&mode!=='walk'};
-document.getElementById('dmg').onchange=e=>{dmgG.visible=e.target.checked};
 const rb=document.getElementById('rooms');
 ROOMS.forEach(r=>{const b=document.createElement('button');const sw=document.createElement('i');sw.style.background=SWATCH[r.t];b.append(sw,document.createTextNode(r.n+' '));const s=document.createElement('span');s.textContent=r.area.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' m²';b.append(s);
  b.onclick=()=>{const x=wx(r.c[0]),z=wz(r.c[1]);
